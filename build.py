@@ -36,8 +36,8 @@ def page(web):
 <meta property="og:description" content="{blurb}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}">
-<meta property="og:image" content="{SITE}icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{SITE}icons/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <style>{faces}</style>
 '''
         head = head.replace('<style>', meta + '<style>', 1)

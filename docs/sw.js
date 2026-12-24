@@ -1,5 +1,5 @@
 /* Offline cache. The page is fetched fresh when there is signal, everything else comes from the cache. */
-const V='reel-shady-06b5736014',FILES=["./", "three.min.js", "manifest.webmanifest", "fonts/national-park-400.woff2", "fonts/national-park-600.woff2", "fonts/national-park-800.woff2", "icons/icon.svg", "icons/icon-192.png"];
+const V='reel-shady-c19cb6b290',FILES=["./", "three.min.js", "manifest.webmanifest", "fonts/national-park-400.woff2", "fonts/national-park-600.woff2", "fonts/national-park-800.woff2", "icons/icon.svg", "icons/icon-192.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('reel-shady-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const page=async()=>{const c=await caches.open(V),old=await c.match('./');
