@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel Shady</title>
+<meta name="claude:search" content="Reel Shady: a 3D mobile fishing game with light role-playing and a story, set at Shadow Cliffs lake in Pleasanton, California. Players choose a month, time of day and spot, match bait, line and retrieve to the conditions, then hook and fight trout, bass and catfish. Five dock regulars give jobs, and an old notebook has four blank lines to fill with legendary fish. Side view of a lit 3D lake with the water cut away. An unofficial casual angling simulator with real park rules and links.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0a302d;--panel:#0d3c38;--card:#14504a;--line:#2f7268;--ink:#fff;--soft:#bfdcd2;--hot:#d6ee3c;--hotink:#1a2905;--egg:#ff8a5c;--sand:#ecd9a8;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:400 16px/1.4 "National Park",Overpass,"Trebuchet MS",sans-serif}
+body{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.15;font-weight:800}h3{font-size:17px;line-height:1.2;font-weight:800}
+#gl,#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+.go{background:var(--hot);color:var(--hotink);font-weight:800;border-radius:14px;min-height:52px;padding:8px 18px}
+.alt{background:var(--card);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:600}
+.go:disabled,.alt:disabled{background:#1d4d47;color:#9dbdb3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.code{display:block;width:100%;margin-top:10px;background:#082623;color:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical;user-select:text;-webkit-user-select:text;word-break:break-all}.code::placeholder{color:#a9c9bf}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="c" aria-label="Side view of the lake"></canvas>
+<style>#boot{position:fixed;inset:0;z-index:20;background:linear-gradient(#8fb9cf,#f0cfa0 46%,#1f6f69 46.4%,#0a302d);display:grid;place-content:center;text-align:center;transition:opacity 1s;padding:20px}#logo{width:112px;height:112px;border-radius:26px;margin:0 auto 14px;display:block;box-shadow:0 8px 30px rgba(0,0,0,.35)}#boot h1{font-size:clamp(44px,14vw,76px);line-height:.98;font-weight:800;text-shadow:0 3px 22px rgba(10,40,44,.5)}#boot p{font-size:18px;font-weight:600;margin-top:12px;text-shadow:0 1px 10px rgba(10,40,44,.7)}#boot.open{background:none;opacity:1;pointer-events:none;place-content:start center;padding-top:calc(15vh + var(--st))}#boot.gone{opacity:0;pointer-events:none}</style>
+<div id="boot"><!--ICON--><h1>Reel Shady</h1><p id="bp">Walking down to the dock</p></div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--st)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;max-width:860px;margin:auto}
+#top>*{pointer-events:auto}
+#title h1{font-size:clamp(31px,9.7vw,50px);line-height:1;white-space:nowrap;font-weight:800;text-shadow:0 2px 14px rgba(10,30,40,.45)}
+#title p{font-size:16px;font-weight:600;text-shadow:0 1px 8px rgba(10,30,40,.6);margin-top:2px}
+.purse{background:rgba(8,40,37,.8);border-radius:12px;padding:7px 12px;text-align:right;font-weight:800;line-height:1.2;white-space:nowrap}
+.purse small{display:block;font-weight:600;font-size:14px;color:var(--soft)}
+.purse i{display:block;height:4px;border-radius:2px;background:#2c5a52;margin-top:5px;overflow:hidden}.purse b{display:block;height:100%;background:var(--hot)}
+.pill{background:rgba(8,40,37,.82);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:600}
+#clock{text-align:center;background:rgba(8,40,37,.82);border-radius:12px;padding:5px 12px;line-height:1.2;font-weight:800;font-size:17px}
+#clock small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+</style>
+<header id="top"></header>
+
+<style>
+#plan,#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:720px;background:var(--panel);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+#plan{top:43%}#plan.tall{top:calc(108px + var(--st))}
+#sheet{top:calc(70px + var(--st));z-index:5;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 20px;-webkit-overflow-scrolling:touch}
+#tabs{display:grid;grid-template-columns:repeat(5,auto);font-size:clamp(14px,3.9vw,16px);background:var(--deep);padding:0 6px var(--sb)}
+#tabs button{min-height:54px;font-weight:600;color:var(--soft);position:relative}
+#tabs button[aria-selected=true]{color:var(--hot);font-weight:800}
+#tabs button[aria-selected=true]::before{content:"";position:absolute;left:22%;right:22%;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--hot)}
+#tabs em{position:absolute;top:9px;right:12%;min-width:9px;height:9px;border-radius:5px;background:var(--egg)}
+.cta{padding:10px 16px 12px;background:var(--panel)}.cta .go{width:100%;font-size:18px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;min-width:52px;min-height:44px;border-radius:12px;background:var(--card);font-weight:600;padding:4px 12px}
+.chip[aria-pressed=true]{background:var(--hot);color:var(--hotink);font-weight:800}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:3px;background:var(--deep);border-radius:13px;padding:4px}
+.seg button{min-height:44px;border-radius:10px;font-weight:600;line-height:1.1;font-size:15px;padding:2px 4px;color:var(--soft)}
+#tod button{font-size:clamp(13px,3.7vw,15px);padding:2px 1px}
+.seg button[aria-pressed=true]{background:var(--hot);color:var(--hotink);font-weight:800}
+.mt{margin-top:14px}.soft{color:var(--soft)}.sand{color:var(--sand)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.facts b{display:block;font-size:20px;line-height:1.1;font-weight:800}.facts span{color:var(--soft);font-size:14px;line-height:1.2;display:block}
+.say{background:var(--deep);border-radius:14px;padding:12px 14px}
+.bar{height:9px;border-radius:5px;background:var(--deep);overflow:hidden}.bar i{display:block;height:100%;background:var(--hot);border-radius:5px}
+.odds{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:center;font-size:15px}
+.item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid #1d544d}
+.item canvas{width:60px;height:46px;background:#1f6a62;border-radius:12px}
+.item p{font-size:15px;color:var(--soft);line-height:1.3}
+.item.on{background:var(--card);margin:0 -10px;padding:12px 10px;border-radius:16px;border:0;width:calc(100% + 20px)}
+.item .full{grid-column:1/-1;margin-top:8px}
+.tag{font-weight:800;color:var(--hot);white-space:nowrap}
+.buy{background:var(--sand);color:#2b2208;font-weight:800;border-radius:11px;min-height:44px;padding:4px 14px;white-space:nowrap}.buy:disabled{background:#2a5750;color:#a9c7bd}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:12px;padding:4px 12px 4px 8px;background:var(--deep);font-size:15px;font-weight:600;line-height:1.15;text-align:left}
+.sw button[aria-pressed=true]{outline:2.5px solid var(--hot)}.sw i{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.55)}
+#map{display:block;width:100%;height:auto;border-radius:18px;background:#8a9a58}
+#map text{font:700 46px "National Park",Overpass,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(12,40,36,.82);stroke-width:11px;stroke-linejoin:round;pointer-events:none}
+#map g[role=button]{cursor:pointer}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;align-items:start}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{width:26px;height:8px;border-radius:4px;background:var(--deep)}.pips i.f{background:var(--hot)}
+.big{display:grid;gap:12px}.big>div{background:var(--card);border-radius:16px;padding:13px 14px}
+.yr{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:8px}.yr i{height:12px;border-radius:3px;background:var(--deep);font-style:normal}
+.post{display:block;width:100%;text-align:left;background:#4c3421;border-radius:14px;padding:13px 16px;box-shadow:inset 0 0 0 4px #4c3421,inset 0 0 0 6px #e9d9a9;color:#f6ebc6;line-height:1.3}.post b{display:block;font-size:19px;font-weight:800}.post span{display:block;font-size:15px;margin-top:2px}.post em{display:block;font-style:normal;font-weight:800;text-decoration:underline;text-underline-offset:3px;margin-top:6px}
+.board{background:#4c3421;border-radius:18px;padding:20px 22px 22px;box-shadow:inset 0 0 0 6px #4c3421,inset 0 0 0 9px #e9d9a9;color:#f9f0d2}.board h2{font-size:21px;margin-top:16px}.board h2:first-child{margin-top:0}.board ul{margin:7px 0 0;padding:0;list-style:none;display:grid;gap:7px}.board li{line-height:1.32;padding-left:18px;position:relative}.board li::before{content:"";position:absolute;left:1px;top:.52em;width:8px;height:8px;border-radius:50%;background:#d6ee3c}
+.lk2{display:flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:3px;margin-top:14px;font-size:18px;text-align:center}
+.real{margin:4px 0 0}.real dt{font-weight:800;margin-top:11px}.real dd{margin:1px 0 0;color:var(--soft);line-height:1.35}.lks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}.lk{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;text-decoration:underline;text-underline-offset:3px;line-height:1.2}
+.log{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-bottom:1px solid #1d544d;font-size:15px;line-height:1.3}
+</style>
+<section id="plan" aria-label="Plan your trip"><div class="body" id="pbody"></div><div class="cta" id="cta"></div><nav id="tabs" role="tablist"></nav></section>
+
+<style>
+#hud{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:620px;padding:0 12px calc(12px + var(--sb));pointer-events:none}
+#hud>*{pointer-events:auto}
+#msg{pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px}
+#msg div{background:rgba(7,34,31,.9);border-radius:12px;padding:7px 14px;font-weight:600;text-align:center;max-width:96%;line-height:1.25}
+#msg .who{align-items:center;text-align:left;font-weight:600;padding:7px 14px 7px 7px;border-radius:15px}#msg .hot{background:var(--hot);color:var(--hotink);font-weight:800;font-size:19px}#msg .bad{background:#7d2d16}
+#rig{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;text-align:left;background:rgba(7,34,31,.9);border-radius:16px;padding:7px 12px 7px 8px;margin-bottom:10px;min-height:56px}
+#rig canvas{width:46px;height:38px;background:#1f6a62;border-radius:10px}#rig b{display:block;line-height:1.15;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rig small{font-size:14.5px;color:var(--soft);display:block;line-height:1.2}#rig .act{text-align:right;font-weight:800;color:var(--hot);font-size:15px;line-height:1.15;max-width:112px}
+#rig .act.no{color:var(--egg)}
+#ten{background:rgba(7,34,31,.92);border-radius:16px;padding:10px 14px 12px;margin-bottom:10px}
+#ten p{font-weight:800;font-size:18px;line-height:1.15;display:flex;justify-content:space-between;gap:10px}#ten p span{font-weight:600;font-size:15px;color:var(--soft);white-space:nowrap}
+#gauge{position:relative;height:20px;border-radius:10px;margin-top:9px;background:linear-gradient(90deg,#5b8fa8 0 13%,#7fb24a 17% 66%,#e6b93a 74%,#e2572e 88% 100%)}
+#gauge i{position:absolute;top:-5px;width:7px;height:30px;margin-left:-3px;border-radius:4px;background:#fff;box-shadow:0 0 0 2.5px #07221f}
+#stam{height:6px;border-radius:3px;background:#1e4d46;margin-top:10px;overflow:hidden}#stam i{display:block;height:100%;background:var(--sand)}
+#pads{display:grid;grid-template-columns:1fr 124px 1fr;gap:12px;align-items:center;touch-action:none}
+#pads button{touch-action:none;font-weight:800;line-height:1.1}
+.side{height:92px;border-radius:22px;background:linear-gradient(#1d6a61,#124a44);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.22),0 6px 0 #06201d,0 10px 18px rgba(0,0,0,.35);font-size:17px}
+.side:active,.side.dn{transform:translateY(4px);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.22),0 2px 0 #06201d}.side.hint{background:linear-gradient(#e6fa62,#c3dc26);color:var(--hotink)}
+.side small{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:3px}.side.hint small{color:inherit}
+.side .pips{justify-content:center}.side .pips i{width:18px}
+#main{width:124px;height:124px;border-radius:50%;position:relative;color:#0d2e2a;font-size:18px;box-shadow:0 7px 0 #06201d,0 12px 22px rgba(0,0,0,.4)}
+#main svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#main span{position:relative;display:block;padding:0 22px}
+#main.dn{transform:translateY(4px);box-shadow:0 3px 0 #06201d}#main.set{font-size:25px}#main.set #mf{fill:#d6ee3c}
+#goal{position:fixed;left:14px;top:calc(66px + var(--st));max-width:min(78vw,430px);display:grid;gap:6px;pointer-events:none}
+#goal div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:9px;align-items:center;background:rgba(8,40,37,.78);border-radius:12px;padding:5px 12px 5px 5px;font-size:15px;line-height:1.2;font-weight:600;width:fit-content}#goal b{color:var(--hot);white-space:nowrap}
+#hud.quiet #rig,#hud.quiet #pads,#hud.quiet #ten{visibility:hidden}
+#talk{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;z-index:8;padding:0 12px calc(14px + var(--sb))}
+#talk button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;width:100%;text-align:left;background:var(--panel);border-radius:22px;padding:14px 16px 14px 14px;box-shadow:0 12px 40px rgba(0,0,0,.45);min-height:148px;align-items:start}
+#talk h3{font-size:16px;color:var(--soft);font-weight:600}#talk h3 b{color:#fff;font-weight:800}#talk p{font-size:19px;line-height:1.32;font-weight:600;margin-top:5px}#talk em{grid-column:2;justify-self:end;font-style:normal;color:var(--hot);font-weight:800;align-self:end}
+</style>
+<section id="hud" hidden aria-label="Fishing controls"><div id="msg" aria-live="polite"></div><button id="rig"></button><div id="ten" hidden><p><b id="cue"></b><span id="far"></span></p><div id="gauge"><i></i></div><div id="stam"><i></i></div></div>
+<div id="pads"><button class="side" id="bl"></button><button id="main"><svg viewBox="0 0 124 124"><defs><linearGradient id="m1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7f3"/><stop offset=".45" stop-color="#9fb0a8"/><stop offset=".6" stop-color="#dfe7e1"/><stop offset="1" stop-color="#5f726a"/></linearGradient><radialGradient id="m2" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fbfcf8"/><stop offset="1" stop-color="#c4d0c8"/></radialGradient></defs><circle cx="62" cy="62" r="62" fill="#1b2b29"/><circle cx="62" cy="62" r="59" fill="url(#m1)"/><circle cx="62" cy="62" r="49" fill="#20302e"/><g fill="none" stroke="#c9d62f" stroke-width="1" opacity=".55"><circle cx="62" cy="62" r="47.500"/><circle cx="62" cy="62" r="45.700"/><circle cx="62" cy="62" r="44"/></g><circle id="mf" cx="62" cy="62" r="42" fill="url(#m2)"/><g id="crank"><path d="M55 27 L58.500 8 a3.500 3.500 0 0 1 7 0 L69 27z" fill="url(#m1)" stroke="#33443f" stroke-width="1"/><circle cx="62" cy="9" r="9" fill="#9c3f1f"/><circle cx="60.500" cy="7.500" r="7" fill="#d9683c"/><circle cx="58.500" cy="5.500" r="2.200" fill="#f6b494"/></g></svg><span id="ml"></span></button><button class="side" id="br"></button></div></section>
+
+<section id="sheet" hidden aria-label="Menu"><div class="row" style="padding:14px 16px 0"><h2 id="sh"></h2><button class="alt" id="close">Done</button></div><div class="body" id="sbody"></div></section>
+
+<style>
+#card{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(5,24,22,.72);padding:16px}
+#card>div{width:100%;max-width:430px;max-height:100%;overflow-y:auto;background:var(--panel);border-radius:24px;overflow-x:hidden}
+#card canvas{display:block;width:100%;aspect-ratio:2/1.05;background:#2c8a80}
+#card.catch{background:linear-gradient(rgba(5,24,22,0) 48%,rgba(5,24,22,.7) 66%);place-items:end center;padding-bottom:calc(16px + var(--sb))}
+#card .in{padding:16px 18px 18px}#card h2{font-size:27px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.wt{font-size:40px;font-weight:800;line-height:1;margin:8px 0 2px}.wt small{font-size:19px;font-weight:600;color:var(--soft)}
+</style>
+<div id="card" hidden></div>
+<div id="goal" hidden></div>
+<div id="talk" hidden></div>
