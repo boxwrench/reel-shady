@@ -8,5 +8,6 @@ const page=async()=>{const c=await caches.open(V),old=await c.match('./');
  net.catch(()=>{});
  return Promise.race([net.then(r=>r.ok?r:old,()=>old),new Promise(f=>setTimeout(()=>f(old),2500))])};
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
- if(e.request.mode==='navigate')return e.respondWith(page());
+ const home=new URL('./',location).pathname;
+ if(e.request.mode==='navigate'&&(u.pathname===home||u.pathname===home+'index.html'))return e.respondWith(page());
  e.respondWith(caches.open(V).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)))});

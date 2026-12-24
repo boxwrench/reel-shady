@@ -43,6 +43,17 @@ with sync_playwright() as p:
     assert pg.evaluate('c=>openSave(c).then(s=>s.lvl)', code) == 5, 'save code did not come back the same'
     pg.click('#close'); pg.click('[data-tab=trip]'); pg.click('[data-do=map]'); pg.wait_for_timeout(300); shot('3-map'); pg.click('#close')
 
+    side = ctx.new_page(); side.goto(URL + 'icons/share.jpg')
+    assert side.evaluate('document.contentType') == 'image/jpeg', 'the offline helper hides other files'
+    side.close()
+    flat = ctx.new_page()                                         # a phone with no 3D
+    flat.on('pageerror', lambda e: errors.append('flat view: ' + str(e)))
+    flat.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return/webgl/.test(k)?null:g.call(this,k,...a)}")
+    flat.goto(URL); flat.wait_for_function('window.__g&&window.__g.G')
+    for spot in ('dock1', 'dock2', 'arroyo'):
+        flat.evaluate("k=>{S.spot=k;newDay();render()}", spot); flat.wait_for_timeout(500); flat.screenshot(path=SHOTS / f'6-flat-{spot}.png')
+    flat.close()
+
     server.shutdown(); server.server_close()                       # pull the plug
     pg.reload(); ready(); pg.wait_for_timeout(1500)
     assert pg.evaluate('S.lvl') == 5, 'offline start lost the save'
